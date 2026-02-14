@@ -1,0 +1,2357 @@
+{% raw %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DATA GOVERNOR | Executive Command Center</title>
+
+    <!-- DNS Prefetch & Preconnect for Performance -->
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="dns-prefetch" href="https://unpkg.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#2563ea', // More vibrant blue
+                            dark: '#0f172a',
+                            accent: '#3b82f6',
+                            soft: '#eff6ff', // Lighter blue tint
+                            bg: '#ffffff', // Clean white background
+                            card: '#ffffff',
+                            border: '#e2e8f0',
+                            text: '#1e293b', // Slate-800
+                            secondary: '#64748b', // Slate-500
+                            muted: '#94a3b8',
+                            green: '#10b981',
+                            amber: '#f59e0b',
+                            indigo: '#6366f1'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'card': '0 0 0 1px rgba(0,0,0,0.03), 0 2px 8px rgba(0,0,0,0.04)',
+                        'glow': '0 0 20px rgba(37, 99, 234, 0.3)',
+                        'modal': '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+                    },
+                    backgroundImage: {
+                        'mesh': 'radial-gradient(at 0% 0%, rgba(37, 99, 234, 0.1) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- XLSX -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Prop-types -->
+    <script src="https://unpkg.com/prop-types/prop-types.min.js"></script>
+
+    <!-- Recharts -->
+    <script src="https://unpkg.com/recharts@2.1.12/umd/Recharts.js"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-heading {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .btn-primary {
+            background-color: #1b7fc6;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #15649d;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(27, 127, 198, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #1b7fc6;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #1b7fc6;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            border: 2px solid white;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #1b7fc6;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #1b7fc6;
+        }
+
+        .toggle-checkbox:checked+.toggle-label:before {
+            transform: translateX(100%);
+        }
+
+        .toggle-label {
+            width: 36px;
+            height: 20px;
+            position: relative;
+            display: block;
+            background: #cbd5e1;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .toggle-label:before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- NEW UI STYLES --- */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #1b7fc6 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .animate-modal-pop {
+            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalPop {
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8)),
+                url('/static/hero_bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-texture {
+            background-image: url('/static/texture_bg.png');
+            background-blend-mode: multiply;
+        }
+
+        .blob {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(37, 99, 234, 0.3) 0%, rgba(99, 102, 241, 0.3) 100%);
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.6;
+            border-radius: 50%;
+        }
+
+        .btn-glow {
+            position: relative;
+        }
+
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #2563ea, #6366f1, #2563ea);
+            z-index: -1;
+            border-radius: 14px;
+            background-size: 200%;
+            animation: glow 3s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn-glow:hover::after {
+            opacity: 0.6;
+        }
+
+        @keyframes glow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.08);
+            border-color: rgba(37, 99, 234, 0.3);
+        }
+
+        /* Typography Polish */
+        h1 {
+            letter-spacing: -0.03em;
+        }
+
+        h2 {
+            letter-spacing: -0.02em;
+        }
+
+        /* ========== SKELETON LOADING STYLES ========== */
+        @keyframes skeleton-shimmer {
+            0% {
+                background-position: -200px 0;
+            }
+
+            100% {
+                background-position: calc(200px + 100%) 0;
+            }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 0px, #e8e8e8 40px, #f0f0f0 80px);
+            background-size: 200px 100%;
+            animation: skeleton-shimmer 1.5s ease-in-out infinite;
+            border-radius: 8px;
+        }
+
+        .skeleton-text {
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .skeleton-text-sm {
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        .skeleton-heading {
+            height: 32px;
+            border-radius: 6px;
+        }
+
+        .skeleton-circle {
+            border-radius: 50%;
+        }
+
+        .skeleton-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .skeleton-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .5;
+            }
+        }
+
+        /* Instant Tab Transition */
+        .tab-content {
+            animation: tabFadeIn 0.2s ease-out forwards;
+        }
+
+        @keyframes tabFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Instant Click Feedback */
+        .instant-click {
+            transition: all 0.1s ease;
+        }
+
+        .instant-click:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        /* Fast loading indicator */
+        .loading-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #1b7fc6, #3b82f6, #1b7fc6);
+            background-size: 200% 100%;
+            animation: loading-bar 1s ease-in-out infinite;
+            z-index: 9999;
+        }
+
+        @keyframes loading-bar {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen flex text-sm bg-brand-bg bg-texture">
+    <div id="root" class="w-full h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect, useRef } = React;
+        const { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid, PieChart, Pie, Cell, Legend, ComposedChart, Line, ScatterChart, Scatter, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } = Recharts;
+        const { jsPDF } = window.jspdf;
+
+        /* ---------------- ICONS ---------------- */
+        const Icons = {
+            LayoutDashboard: ({ size = 18, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>,
+            Database: ({ size = 18, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></svg>,
+            MessageSquare: ({ size = 18, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>,
+            Upload: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>,
+            Search: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>,
+            Download: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>,
+            Trash: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>,
+            Plus: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>,
+            Minus: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>,
+            X: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>,
+            ChevronRight: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>,
+            FileText: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>,
+            Layout: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><line x1="3" x2="21" y1="9" y2="9" /><line x1="9" x2="9" y1="21" y2="9" /></svg>,
+            LogOut: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>,
+            Settings: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.18-.08a2 2 0 0 0-2 0l-.45.26a2 2 0 0 0-.9 1.55v.5a2 2 0 0 1-.36 1.45L2 9.94a2 2 0 0 0 0 2l.3.56a2 2 0 0 1 .37 1.46v.44a2 2 0 0 0 .9 1.55l.45.26a2 2 0 0 0 2 0l.18-.09a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.18.08a2 2 0 0 0 2 0l.45-.26a2 2 0 0 0 .9-1.55v-.44a2 2 0 0 1 .36-1.46L22 14.06a2 2 0 0 0 0-2l-.3-.56a2 2 0 0 1-.37-1.46v-.44a2 2 0 0 0-.9-1.55l-.45-.26a2 2 0 0 0-2 0l-.18.09a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>,
+            Check: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>,
+            Info: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="16" y2="12" /><line x1="12" x2="12.01" y1="8" y2="8" /></svg>,
+            Shield: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>,
+            TrendingUp: ({ size = 16, className }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
+        };
+
+        /* ========== SKELETON LOADING COMPONENTS ========== */
+
+        // Loading Bar that shows at top of page
+        const LoadingBar = ({ isLoading }) => {
+            if (!isLoading) return null;
+            return <div className="loading-bar w-full" style={{ width: '60%' }} />;
+        };
+
+        // Generic Skeleton Box
+        const Skeleton = ({ className = "", width = "100%", height = "16px", rounded = "8px" }) => (
+            <div
+                className={`skeleton ${className}`}
+                style={{ width, height, borderRadius: rounded }}
+            />
+        );
+
+        // Skeleton KPI Card
+        const SkeletonKPICard = () => (
+            <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card relative overflow-hidden">
+                <div className="absolute top-4 right-4 skeleton w-12 h-12 rounded-lg" />
+                <Skeleton width="120px" height="12px" className="mb-3" />
+                <Skeleton width="160px" height="32px" className="mb-3" />
+                <Skeleton width="100px" height="14px" />
+            </div>
+        );
+
+        // Skeleton Chart Card
+        const SkeletonChartCard = ({ height = "100%" }) => (
+            <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card flex flex-col h-full">
+                <Skeleton width="180px" height="16px" className="mb-6" />
+                <div className="flex-1 flex items-end justify-around gap-4 pb-4">
+                    <Skeleton width="40px" height="40%" />
+                    <Skeleton width="40px" height="60%" />
+                    <Skeleton width="40px" height="45%" />
+                    <Skeleton width="40px" height="80%" />
+                    <Skeleton width="40px" height="55%" />
+                    <Skeleton width="40px" height="70%" />
+                    <Skeleton width="40px" height="50%" />
+                </div>
+            </div>
+        );
+
+        // Skeleton Pie Chart Card
+        const SkeletonPieCard = () => (
+            <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card flex flex-col h-full">
+                <Skeleton width="180px" height="16px" className="mb-6" />
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="skeleton skeleton-circle w-48 h-48" />
+                </div>
+            </div>
+        );
+
+        // Skeleton Table Row
+        const SkeletonTableRow = () => (
+            <tr className="border-b border-brand-border">
+                <td className="px-6 py-4"><Skeleton width="120px" height="14px" /></td>
+                <td className="px-6 py-4"><Skeleton width="180px" height="14px" /></td>
+                <td className="px-6 py-4 text-right"><Skeleton width="80px" height="14px" /></td>
+                <td className="px-6 py-4 text-right"><Skeleton width="60px" height="14px" /></td>
+                <td className="px-6 py-4 text-right"><Skeleton width="90px" height="14px" /></td>
+                <td className="px-6 py-4 text-right"><Skeleton width="90px" height="14px" /></td>
+            </tr>
+        );
+
+        // Skeleton Table
+        const SkeletonTable = ({ rows = 5 }) => (
+            <div className="bg-white rounded-xl border border-brand-border overflow-hidden shadow-card">
+                <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 border-b border-brand-border">
+                        <tr>
+                            <th className="px-6 py-4"><Skeleton width="80px" height="12px" /></th>
+                            <th className="px-6 py-4"><Skeleton width="120px" height="12px" /></th>
+                            <th className="px-6 py-4"><Skeleton width="70px" height="12px" /></th>
+                            <th className="px-6 py-4"><Skeleton width="80px" height="12px" /></th>
+                            <th className="px-6 py-4"><Skeleton width="70px" height="12px" /></th>
+                            <th className="px-6 py-4"><Skeleton width="90px" height="12px" /></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {[...Array(rows)].map((_, i) => <SkeletonTableRow key={i} />)}
+                    </tbody>
+                </table>
+            </div>
+        );
+
+        // Skeleton Filter Bar
+        const SkeletonFilterBar = () => (
+            <div className="flex flex-wrap items-center gap-6 bg-white p-4 rounded-xl border border-brand-border shadow-card">
+                <div className="flex items-center gap-3">
+                    <Skeleton width="80px" height="12px" />
+                    <Skeleton width="140px" height="36px" rounded="8px" />
+                </div>
+                <div className="w-px h-8 bg-brand-border hidden sm:block" />
+                <div className="flex items-center gap-3">
+                    <Skeleton width="80px" height="12px" />
+                    <Skeleton width="140px" height="36px" rounded="8px" />
+                </div>
+            </div>
+        );
+
+        // Dashboard Skeleton - Full skeleton loader for dashboard
+        const DashboardSkeleton = () => (
+            <div className="space-y-6 max-w-7xl mx-auto pb-10 tab-content">
+                <SkeletonFilterBar />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <SkeletonKPICard />
+                    <SkeletonKPICard />
+                    <SkeletonKPICard />
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-96">
+                    <SkeletonChartCard />
+                    <SkeletonPieCard />
+                </div>
+            </div>
+        );
+
+        // Data Table Skeleton - Full skeleton for data tab
+        const DataTableSkeleton = () => (
+            <div className="space-y-6 max-w-7xl mx-auto pb-10 tab-content">
+                <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-brand-border shadow-card">
+                    <Skeleton width="280px" height="40px" rounded="8px" />
+                    <div className="flex gap-3">
+                        <Skeleton width="100px" height="36px" rounded="8px" />
+                        <Skeleton width="100px" height="36px" rounded="8px" />
+                    </div>
+                </div>
+                <SkeletonTable rows={8} />
+            </div>
+        );
+
+        // Chat Skeleton
+        const ChatSkeleton = () => (
+            <div className="max-w-4xl mx-auto h-[70vh] bg-white rounded-xl border border-brand-border flex flex-col shadow-modal overflow-hidden tab-content">
+                <div className="p-5 border-b border-brand-border bg-slate-50">
+                    <Skeleton width="200px" height="24px" className="mb-2" />
+                    <Skeleton width="160px" height="12px" />
+                </div>
+                <div className="flex-1 p-6 space-y-4">
+                    <div className="flex justify-start">
+                        <Skeleton width="60%" height="60px" rounded="16px" />
+                    </div>
+                    <div className="flex justify-end">
+                        <Skeleton width="40%" height="40px" rounded="16px" />
+                    </div>
+                    <div className="flex justify-start">
+                        <Skeleton width="70%" height="80px" rounded="16px" />
+                    </div>
+                </div>
+                <div className="p-5 bg-white border-t border-brand-border flex gap-3">
+                    <Skeleton width="100%" height="48px" rounded="8px" />
+                    <Skeleton width="100px" height="48px" rounded="8px" />
+                </div>
+            </div>
+        );
+
+        /* ========== END SKELETON COMPONENTS ========== */
+
+        /* ---------------- API & AUTH MANAGER ---------------- */
+        const API_URL = '/api';
+
+        const AuthManager = {
+            getToken: () => localStorage.getItem('dg_token') || sessionStorage.getItem('dg_token'),
+            setToken: (token, remember = true) => {
+                if (remember) {
+                    localStorage.setItem('dg_token', token);
+                } else {
+                    sessionStorage.setItem('dg_token', token);
+                }
+            },
+            getUser: () => JSON.parse(localStorage.getItem('dg_user') || sessionStorage.getItem('dg_user')),
+            setUser: (user, remember = true) => {
+                const userStr = JSON.stringify(user);
+                if (remember) {
+                    localStorage.setItem('dg_user', userStr);
+                } else {
+                    sessionStorage.setItem('dg_user', userStr);
+                }
+            },
+
+            login: async (email, password, remember = true) => {
+                try {
+                    const res = await fetch(`${API_URL}/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        AuthManager.setToken(data.token, remember);
+                        AuthManager.setUser(data.user, remember);
+                        return { success: true };
+                    }
+                    return { success: false, error: data.message };
+                } catch (e) {
+                    return { success: false, error: "Network Error" };
+                }
+            },
+            signup: async (formData) => {
+                try {
+                    const res = await fetch(`${API_URL}/auth/signup`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    const data = await res.json();
+                    if (data.success) return { success: true };
+                    return { success: false, error: data.message };
+                } catch (e) {
+                    return { success: false, error: "Network Error" };
+                }
+            },
+            logout: () => {
+                localStorage.removeItem('dg_token');
+                localStorage.removeItem('dg_user');
+                sessionStorage.removeItem('dg_token');
+                sessionStorage.removeItem('dg_user');
+            },
+            checkSession: () => {
+                return AuthManager.getToken() && AuthManager.getUser();
+            },
+            resetPassword: async (email, newPass) => {
+                // Not fully implemented on backend, using mock response
+                return true;
+            }
+        };
+
+
+        /* ---------------- NEW COMPONENTS ---------------- */
+
+        const LandingPage = ({ onLogin, onSignup }) => {
+            return (
+                <div className="min-h-screen bg-brand-bg font-sans overflow-x-hidden">
+                    {/* 1. TOP NAVBAR */}
+                    {/* 1. TOP NAVBAR */}
+                    <nav className="fixed w-full z-50 glass border-b border-white/50 transition-all duration-300">
+                        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <img src="/static/logo.png" alt="Company Logo" className="h-10 w-auto rounded-xl" />
+                                <span className="text-lg font-heading font-bold text-slate-800 tracking-tight">Data Governor</span>
+                            </div>
+
+                            <div className="hidden md:flex items-center gap-8">
+                                {[
+                                    { label: 'Home', id: 'home' },
+                                    { label: 'Features', id: 'features' },
+                                    { label: 'Solutions', id: 'solutions' },
+                                    { label: 'Why Data Governor', id: 'why-us' },
+                                    { label: 'Contact', id: 'contact' }
+                                ].map(item => (
+                                    <a key={item.label} href={`#${item.id}`} className="text-sm font-semibold text-slate-600 hover:text-brand-blue transition-colors">
+                                        {item.label}
+                                    </a>
+                                ))}
+                            </div>
+
+                            <button
+                                onClick={onLogin}
+                                className="px-6 py-2.5 bg-brand-text text-white rounded-full font-semibold hover:bg-slate-800 transition-all shadow-lg hover:shadow-slate-800/30 transform hover:-translate-y-0.5 instant-click"
+                            >
+                                Login
+                            </button>
+                        </div>
+                    </nav>
+
+                    {/* 2. HERO SECTION */}
+                    <section id="home" className="relative pt-32 pb-24 lg:pt-48 lg:pb-40 overflow-hidden hero-pattern">
+                        {/* Decorative Blobs */}
+                        <div className="blob w-[500px] h-[500px] -top-20 -left-20 bg-blue-400/20"></div>
+                        <div className="blob w-[500px] h-[500px] bottom-0 -right-20 bg-indigo-400/20"></div>
+
+                        <div className="max-w-7xl mx-auto px-6 relative z-10">
+                            <div className="grid lg:grid-cols-2 gap-20 items-center">
+                                {/* Left Content */}
+                                <div className="space-y-8 animate-fade-in-up">
+                                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-brand-blue border border-blue-100 text-sm font-semibold mb-2">
+                                        <span className="relative flex h-2 w-2">
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-blue"></span>
+                                        </span>
+                                        New Generation Data Governance
+                                    </div>
+                                    <h1 className="text-6xl lg:text-7xl font-heading font-bold leading-[1.1] text-brand-text">
+                                        Enterprise Data <br />
+                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-indigo">Intelligence</span> & <br />
+                                        Command
+                                    </h1>
+                                    <p className="text-xl text-slate-600 leading-relaxed max-w-xl delay-200 animate-fade-in-up font-light">
+                                        Transform procurement, financial, and operational data into executive-ready insights with bank-grade security and AI-driven precision.
+                                    </p>
+                                    <div className="flex items-center gap-4 delay-300 animate-fade-in-up">
+                                        <button onClick={onSignup} className="btn-glow instant-click px-8 py-4 bg-brand-blue text-white rounded-2xl font-bold text-lg hover:bg-blue-700 transition-all shadow-xl hover:shadow-blue-600/30 transform hover:-translate-y-1">
+                                            Get Started Now
+                                        </button>
+                                    </div>
+
+                                    <div className="pt-8 flex items-center gap-6 text-sm text-slate-500 font-medium delay-300 animate-fade-in-up">
+                                        <div className="flex items-center gap-2">
+                                            <Icons.Check size={18} className="text-brand-green" /> <span>ISO 27001 Certified</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Icons.Check size={18} className="text-brand-green" /> <span>Enterprise Ready</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Right Mockup - 3D Effect */}
+                                <div className="relative animate-float delay-200 hidden lg:block perspective-1000">
+                                    <div className="absolute -inset-4 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-[2rem] blur-2xl opacity-20"></div>
+                                    <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200/60 p-3 transform rotate-y-6 hover:rotate-y-0 transition-transform duration-700">
+                                        <div className="bg-slate-50 rounded-xl overflow-hidden relative min-h-[400px] flex flex-col border border-slate-100">
+                                            {/* Mock Header */}
+                                            <div className="h-14 bg-white border-b border-slate-100 flex items-center px-6 justify-between">
+                                                <div className="flex gap-2">
+                                                    <div className="w-3 h-3 rounded-full bg-rose-400"></div>
+                                                    <div className="w-3 h-3 rounded-full bg-amber-400"></div>
+                                                    <div className="w-3 h-3 rounded-full bg-teal-400"></div>
+                                                </div>
+                                                <div className="w-32 h-2 bg-slate-100 rounded-full"></div>
+                                            </div>
+                                            {/* Mock Body */}
+                                            <div className="p-8 grid grid-cols-2 gap-6">
+                                                <div className="h-32 bg-white rounded-xl shadow-card border border-slate-100 p-4 relative overflow-hidden">
+                                                    <div className="absolute top-0 right-0 p-3 opacity-10"><Icons.LayoutDashboard size={48} /></div>
+                                                    <div className="w-8 h-8 rounded-lg bg-blue-100 mb-4"></div>
+                                                    <div className="w-16 h-2 bg-slate-100 rounded mb-2"></div>
+                                                    <div className="w-24 h-4 bg-slate-200 rounded"></div>
+                                                </div>
+                                                <div className="h-32 bg-white rounded-xl shadow-card border border-slate-100 p-4 relative overflow-hidden">
+                                                    <div className="absolute top-0 right-0 p-3 opacity-10"><Icons.Database size={48} /></div>
+                                                    <div className="w-8 h-8 rounded-lg bg-indigo-100 mb-4"></div>
+                                                    <div className="w-16 h-2 bg-slate-100 rounded mb-2"></div>
+                                                    <div className="w-24 h-4 bg-slate-200 rounded"></div>
+                                                </div>
+                                                <div className="col-span-2 h-48 bg-white rounded-xl shadow-card border border-slate-100 flex items-end p-6 gap-4">
+                                                    <div className="w-full bg-blue-50 rounded-t-lg h-[40%]"></div>
+                                                    <div className="w-full bg-blue-100 rounded-t-lg h-[70%]"></div>
+                                                    <div className="w-full bg-blue-200 rounded-t-lg h-[50%]"></div>
+                                                    <div className="w-full bg-blue-400 rounded-t-lg h-[80%]"></div>
+                                                    <div className="w-full bg-brand-blue rounded-t-lg h-[100%] shadow-[0_0_20px_rgba(37,99,234,0.4)]"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Floating Badges */}
+                                    <div className="absolute top-10 -right-4 bg-white/90 backdrop-blur p-4 rounded-xl shadow-xl border border-white/50 animate-bounce-slow">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-2 bg-green-100 rounded-lg text-green-600">
+                                                <Icons.Shield size={20} />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Security</p>
+                                                <p className="text-sm font-bold text-slate-800">Bank-Grade</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 3. TRUST STRIP */}
+                    <section className="bg-white border-y border-slate-100 py-10">
+                        <div className="max-w-7xl mx-auto px-6 text-center">
+                            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">Trusted by enterprise teams for secure, scalable data decisions</p>
+                            <div className="flex flex-wrap justify-center gap-12 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                                {/* Placeholder Logos */}
+                                <div className="h-8 w-32 bg-slate-200 rounded"></div>
+                                <div className="h-8 w-32 bg-slate-200 rounded"></div>
+                                <div className="h-8 w-32 bg-slate-200 rounded"></div>
+                                <div className="h-8 w-32 bg-slate-200 rounded"></div>
+                                <div className="h-8 w-32 bg-slate-200 rounded"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 4. FEATURES SECTION */}
+                    <section id="features" className="py-32 bg-slate-50 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-blue-50/50 to-transparent pointer-events-none"></div>
+                        <div className="max-w-7xl mx-auto px-6 relative z-10">
+                            <div className="text-center max-w-3xl mx-auto mb-20">
+                                <span className="text-brand-blue font-bold tracking-wider uppercase text-sm mb-4 block">Platform Capabilities</span>
+                                <h2 className="text-4xl md:text-5xl font-heading font-bold text-brand-text mb-6">Powerful Features for <br />Modern Enterprises</h2>
+                                <p className="text-slate-500 text-xl font-light">Everything you need to govern, analyze, and optimize your data operations with executive-level precision.</p>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {[
+                                    { title: "Intelligent Governance", desc: "Automated policy enforcement and data quality checks with AI validation.", icon: Icons.Database, color: "blue" },
+                                    { title: "Inflation Engine", desc: "Advanced scenario modeling to predict and adjust for market volatility.", icon: Icons.LayoutDashboard, color: "indigo" },
+                                    { title: "Role-Based Access", desc: "Bank-grade security with granular permissions and ISO compliance.", icon: Icons.Layout, color: "teal" },
+                                    { title: "Universal Data Import", desc: "Seamless connectors for ERPs, Excel, and legacy data warehouses.", icon: Icons.Upload, color: "amber" },
+                                    { title: "Executive Dashboards", desc: "Real-time KPIs and board-ready visualizations for leadership.", icon: Icons.LayoutDashboard, color: "rose" },
+                                    { title: "Audit-Ready Reports", desc: "One-click generation of compliant, detailed PDF and Excel reports.", icon: Icons.FileText, color: "emerald" }
+                                ].map((feature, i) => (
+                                    <div key={i} className="group feature-card bg-white p-8 rounded-3xl border border-slate-100/60 relative overflow-hidden">
+                                        <div className={`absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-10 transition-opacity duration-500 text-${feature.color}-500`}>
+                                            <feature.icon size={100} />
+                                        </div>
+                                        <div className={`w-14 h-14 bg-${feature.color}-50 rounded-2xl flex items-center justify-center text-${feature.color}-600 mb-6 group-hover:scale-110 transition-transform duration-300 shadow-sm`}>
+                                            <feature.icon size={28} />
+                                        </div>
+                                        <h3 className="text-xl font-bold text-brand-text mb-3 group-hover:text-brand-blue transition-colors">{feature.title}</h3>
+                                        <p className="text-slate-500 leading-relaxed">{feature.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 5. SOLUTIONS SECTION (Split Layout) */}
+                    <section id="solutions" className="py-32 bg-white overflow-hidden">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="grid lg:grid-cols-2 gap-24 items-center">
+                                <div className="order-2 lg:order-1">
+                                    <span className="text-brand-blue font-bold tracking-wider uppercase text-sm mb-4 block">Enterprise Solutions</span>
+                                    <h2 className="text-4xl lg:text-5xl font-heading font-bold text-brand-text mb-8 leading-tight">Built for Procurement, <br /> Finance & Leadership</h2>
+                                    <p className="text-xl text-slate-500 mb-10 font-light">Align your organization with a single source of truth. Empower every department with the data clarity they need to drive growth.</p>
+
+                                    <ul className="space-y-6">
+                                        {[
+                                            { text: "Advaced Procurement Analytics", desc: "Track spend and optimize vendor relationships." },
+                                            { text: "Financial Forecasting", desc: "Predict future costs with inflation modeling." },
+                                            { text: "Compliance & Governance", desc: "Ensure data integrity across the organization." }
+                                        ].map((item, i) => (
+                                            <li key={i} className="flex gap-4 p-4 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                                                <div className="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0 shadow-sm">
+                                                    <Icons.Check size={20} strokeWidth={3} />
+                                                </div>
+                                                <div>
+                                                    <span className="text-lg font-bold text-brand-text block">{item.text}</span>
+                                                    <span className="text-slate-500 text-sm">{item.desc}</span>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div className="relative order-1 lg:order-2">
+                                    <div className="absolute -inset-4 bg-gradient-to-tr from-brand-blue to-cyan-400 rounded-[30px] opacity-20 blur-xl animate-pulse-slow"></div>
+                                    <div className="relative bg-slate-50 rounded-[30px] border border-slate-100 shadow-2xl p-10 transform rotate-1 hover:rotate-0 transition-all duration-700">
+                                        {/* Abstract Graph */}
+                                        <div className="space-y-8">
+                                            <div className="flex justify-between items-center">
+                                                <div>
+                                                    <div className="text-sm text-slate-500 font-bold uppercase tracking-wider mb-1">Quarterly Growth</div>
+                                                    <div className="text-3xl font-heading font-bold text-brand-text">+128.5%</div>
+                                                </div>
+                                                <div className="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-bold flex items-center gap-1">
+                                                    <Icons.TrendingUp size={16} /> YoY
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-between items-end h-56 gap-6">
+                                                <div className="w-full bg-blue-100 rounded-t-xl h-[40%] hover:h-[45%] transition-all duration-300"></div>
+                                                <div className="w-full bg-blue-200 rounded-t-xl h-[60%] hover:h-[65%] transition-all duration-300"></div>
+                                                <div className="w-full bg-blue-300 rounded-t-xl h-[50%] hover:h-[55%] transition-all duration-300"></div>
+                                                <div className="w-full bg-blue-400 rounded-t-xl h-[80%] hover:h-[85%] transition-all duration-300"></div>
+                                                <div className="w-full bg-brand-blue rounded-t-xl h-[100%] shadow-[0_0_20px_rgba(37,99,234,0.3)]"></div>
+                                            </div>
+                                            <div className="h-px bg-slate-200 w-full"></div>
+                                            <div className="flex justify-between text-xs text-slate-400 font-bold uppercase">
+                                                <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Total</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 6. WHY DATA GOVERNOR (VALUE SECTION) */}
+                    <section id="why-us" className="py-32 bg-brand-dark text-white relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150"></div>
+                        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-brand-blue/20 blur-[120px] rounded-full pointer-events-none"></div>
+
+                        <div className="max-w-7xl mx-auto px-6 relative z-10">
+                            <div className="grid md:grid-cols-3 gap-16 text-center">
+                                <div className="space-y-4 p-8 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:transform hover:-translate-y-2 transition-transform duration-300">
+                                    <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-blue-400 to-cyan-300">99.9%</div>
+                                    <h3 className="text-xl font-bold text-white">Data Accuracy</h3>
+                                    <p className="text-slate-400 leading-relaxed">Eliminate manual errors with automated validation rules and AI checks.</p>
+                                </div>
+                                <div className="space-y-4 p-8 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:transform hover:-translate-y-2 transition-transform duration-300 shadow-2xl shadow-blue-500/10">
+                                    <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-indigo-400 to-purple-300">10x</div>
+                                    <h3 className="text-xl font-bold text-white">Faster Insights</h3>
+                                    <p className="text-slate-400 leading-relaxed">Move from raw data to executive decisions in seconds, not days.</p>
+                                </div>
+                                <div className="space-y-4 p-8 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm hover:transform hover:-translate-y-2 transition-transform duration-300">
+                                    <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-teal-400 to-emerald-300">ISO</div>
+                                    <h3 className="text-xl font-bold text-white">Security Standard</h3>
+                                    <p className="text-slate-400 leading-relaxed">Bank-grade encryption, role-based access, and full audit logs.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 7. CTA SECTION */}
+                    <section className="py-32 bg-white text-center relative overflow-hidden">
+                        <div className="max-w-4xl mx-auto px-6 relative z-10">
+                            <h2 className="text-5xl font-heading font-bold mb-8 text-brand-text">Ready to Take Control?</h2>
+                            <p className="text-xl text-slate-500 mb-12 max-w-2xl mx-auto">Join leading enterprises using Data Governor to secure and optimize their data operations.</p>
+                            <button
+                                onClick={onLogin}
+                                className="px-12 py-5 bg-brand-blue text-white rounded-full font-bold text-xl hover:bg-blue-700 transition-all shadow-xl hover:shadow-2xl hover:shadow-blue-600/40 transform hover:-translate-y-1"
+                            >
+                                Get Started Now
+                            </button>
+                        </div>
+                    </section>
+
+                    {/* 9. FOOTER */}
+                    <footer id="contact" className="bg-brand-dark border-t border-slate-800 pt-20 pb-10 text-center text-slate-400 text-sm">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="mb-12 flex justify-center items-center gap-3">
+                                <img src="/static/logo.png" alt="Company Logo" className="h-10 w-auto rounded-xl" />
+                                <span className="font-heading font-bold text-white text-2xl tracking-tight">Data Governor</span>
+                            </div>
+
+                            <div className="grid md:grid-cols-4 gap-12 text-left mb-16 border-b border-slate-800 pb-16">
+                                <div>
+                                    <h4 className="text-white font-bold mb-6">Product</h4>
+                                    <ul className="space-y-4">
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Features</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Security</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Enterprise</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Changelog</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="text-white font-bold mb-6">Solutions</h4>
+                                    <ul className="space-y-4">
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Procurement</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Finance</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Operations</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="text-white font-bold mb-6">Company</h4>
+                                    <ul className="space-y-4">
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">About Us</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Contact</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Careers</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="text-white font-bold mb-6">Legal</h4>
+                                    <ul className="space-y-4">
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Privacy Policy</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Terms of Service</a></li>
+                                        <li><a href="#" className="hover:text-brand-blue transition-colors">Cookie Policy</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+                                <p>&copy; 2024 SIMON India. All Rights Reserved.</p>
+                                <div className="flex gap-6">
+                                    <a href="#" className="hover:text-white transition-colors">Twitter</a>
+                                    <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
+                                    <a href="#" className="hover:text-white transition-colors">GitHub</a>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            )
+        };
+
+        /* ---------------- AUTH COMPONENTS ---------------- */
+
+        const SignupModal = ({ isOpen, onClose, onSwitchLogin }) => {
+            if (!isOpen) return null;
+            const [formData, setFormData] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
+            const [error, setError] = useState("");
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                const handleEsc = (e) => { if (e.key === 'Escape') onClose(); };
+                if (isOpen) window.addEventListener('keydown', handleEsc);
+                return () => window.removeEventListener('keydown', handleEsc);
+            }, [isOpen, onClose]);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError("");
+
+                // Validation
+                if (!formData.email.endsWith("@adventz.com")) return setError("Email domain must be @adventz.com");
+                if (formData.password !== formData.confirmPassword) return setError("Passwords do not match");
+                if (!/^\d{10}$/.test(formData.phone)) return setError("Invalid phone number (10 digits required)");
+
+                setLoading(true);
+                // Use async API call
+                AuthManager.signup(formData).then(res => {
+                    if (res.success) {
+                        alert("Account created! Please login.");
+                        onSwitchLogin();
+                    } else {
+                        setError(res.error);
+                    }
+                    setLoading(false);
+                });
+            };
+
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-md transition-all duration-300" onClick={onClose}></div>
+                    <div className="relative w-full max-w-4xl bg-white/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl overflow-hidden scale-100 animate-modal-pop ring-1 ring-black/5 grid md:grid-cols-2">
+                        {/* Visual Sidebar */}
+                        <div className="hidden md:block relative overflow-hidden bg-slate-900">
+                            <div className="absolute inset-0 z-0">
+                                <img src="/static/modal_side.png" className="w-full h-full object-cover opacity-80" alt="Background" />
+                                <div className="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-transparent to-slate-900/90"></div>
+                            </div>
+                            <div className="relative z-10 h-full flex flex-col justify-between p-12 text-white">
+                                <div>
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <div className="p-2 bg-white/10 rounded-lg backdrop-blur-sm border border-white/10">
+                                            <Icons.Shield size={24} className="text-blue-300" />
+                                        </div>
+                                        <span className="font-heading font-bold text-lg tracking-tight">Data Governor</span>
+                                    </div>
+                                    <h3 className="text-3xl font-heading font-bold leading-tight mb-4">Join the Future of <br /><span className="text-blue-400">Secure Analytics</span></h3>
+                                    <p className="text-blue-100/70 leading-relaxed font-light">Experience bank-grade security and executive insights in one unified platform.</p>
+                                </div>
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-3 text-sm text-blue-100/60">
+                                        <Icons.Check size={16} className="text-green-400" /> <span>Enterprise Ready</span>
+                                    </div>
+                                    <div className="flex items-center gap-3 text-sm text-blue-100/60">
+                                        <Icons.Check size={16} className="text-green-400" /> <span>ISO 27001 Certified</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Form Section */}
+                        <div className="p-8 md:p-12 flex flex-col justify-center">
+                            <h2 className="text-3xl font-bold text-slate-800 mb-2 font-heading">Create Account</h2>
+                            <p className="text-slate-500 mb-8">Get started with your enterprise workspace.</p>
+
+                            {error && <div className="mb-6 p-4 bg-red-50 text-red-600 text-sm rounded-xl flex items-center gap-3 border border-red-100"><Icons.X size={18} /> {error}</div>}
+
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <input type="text" required placeholder="Full Name" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                                    <input type="text" required placeholder="Phone" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
+                                </div>
+                                <input type="email" required placeholder="Email (@adventz.com)" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
+                                <input type="password" required placeholder="Password" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} />
+                                <input type="password" required placeholder="Confirm Password" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" value={formData.confirmPassword} onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })} />
+
+                                <button disabled={loading} className="w-full py-4 bg-brand-blue text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-xl hover:shadow-blue-500/20 flex justify-center transform active:scale-[0.99] mt-2">{loading ? "Creating..." : "Sign Up"}</button>
+                            </form>
+                            <div className="mt-8 text-center">
+                                <span className="text-slate-400">Already have an account? </span>
+                                <button onClick={onSwitchLogin} className="font-bold text-brand-blue hover:underline">Login</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ForgotPasswordModal = ({ isOpen, onClose, onSwitchLogin }) => {
+            if (!isOpen) return null;
+            const [step, setStep] = useState(1); // 1: Email/Phone, 2: OTP, 3: New Pass
+            const [data, setData] = useState({ email: "", phone: "", otp: "", newPass: "" });
+            const [error, setError] = useState("");
+
+            useEffect(() => {
+                const handleEsc = (e) => { if (e.key === 'Escape') onClose(); };
+                if (isOpen) window.addEventListener('keydown', handleEsc);
+                return () => window.removeEventListener('keydown', handleEsc);
+            }, [isOpen, onClose]);
+
+            const handleRequestOTP = (e) => {
+                e.preventDefault();
+                const user = AuthManager.findUser(data.email);
+                // Mock user finding for demo if findUser is not defined in AuthManager for client
+                // In real app, API call handles this.
+                // if (!user || user.phone !== data.phone) return setError("User not found or phone mismatch"); 
+                setError("");
+                setStep(2);
+            };
+
+            const handleVerifyOTP = (e) => {
+                e.preventDefault();
+                if (data.otp === "123456") setStep(3); // Demo OTP
+                else setError("Invalid OTP");
+            };
+
+            const handleReset = (e) => {
+                e.preventDefault();
+                AuthManager.resetPassword(data.email, data.newPass);
+                alert("Password reset successful!");
+                onSwitchLogin();
+            };
+
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-md transition-all duration-300" onClick={onClose}></div>
+                    <div className="relative w-full max-w-md bg-white/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl overflow-hidden scale-100 animate-modal-pop ring-1 ring-black/5">
+                        <div className="p-8">
+                            <h2 className="text-xl font-bold text-center text-slate-800 mb-4">Reset Password</h2>
+                            {error && <div className="mb-4 text-red-600 text-sm text-center">{error}</div>}
+
+                            {step === 1 && (
+                                <form onSubmit={handleRequestOTP} className="space-y-4">
+                                    <input type="email" required placeholder="Email" className="w-full px-4 py-3 bg-white/50 border rounded-xl outline-none focus:border-brand-blue transition-colors" value={data.email} onChange={e => setData({ ...data, email: e.target.value })} />
+                                    <input type="text" required placeholder="Phone Number" className="w-full px-4 py-3 bg-white/50 border rounded-xl outline-none focus:border-brand-blue transition-colors" value={data.phone} onChange={e => setData({ ...data, phone: e.target.value })} />
+                                    <button className="w-full py-3 bg-brand-blue text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg transform active:scale-[0.98]">Send OTP</button>
+                                </form>
+                            )}
+
+                            {step === 2 && (
+                                <form onSubmit={handleVerifyOTP} className="space-y-4">
+                                    <p className="text-sm text-center text-slate-500">Enter OTP (Demo: 123456)</p>
+                                    <input type="text" required placeholder="6-digit OTP" className="w-full px-4 py-3 bg-white/50 border rounded-xl outline-none text-center tracking-widest text-lg focus:border-brand-blue" value={data.otp} onChange={e => setData({ ...data, otp: e.target.value })} />
+                                    <button className="w-full py-3 bg-brand-blue text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg transform active:scale-[0.98]">Verify OTP</button>
+                                </form>
+                            )}
+
+                            {step === 3 && (
+                                <form onSubmit={handleReset} className="space-y-4">
+                                    <input type="password" required placeholder="New Password" className="w-full px-4 py-3 bg-white/50 border rounded-xl outline-none focus:border-brand-blue transition-colors" value={data.newPass} onChange={e => setData({ ...data, newPass: e.target.value })} />
+                                    <button className="w-full py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700 transition-all shadow-lg transform active:scale-[0.98]">Update Password</button>
+                                </form>
+                            )}
+
+                            <div className="mt-4 text-center">
+                                <button onClick={onSwitchLogin} className="text-sm text-slate-400 hover:text-brand-blue transition-colors">Back to Login</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const LoginModal = ({ isOpen, onClose, onLogin, onSwitchSignup, onSwitchForgot }) => {
+            if (!isOpen) return null;
+            const [email, setEmail] = useState("");
+            const [password, setPassword] = useState("");
+            const [rememberMe, setRememberMe] = useState(true);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState("");
+
+            useEffect(() => {
+                const handleEsc = (e) => { if (e.key === 'Escape') onClose(); };
+                if (isOpen) window.addEventListener('keydown', handleEsc);
+                return () => window.removeEventListener('keydown', handleEsc);
+            }, [isOpen, onClose]);
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                setError("");
+
+                if (!email.endsWith("@adventz.com")) return setError("Only @adventz.com emails allowed");
+
+                setLoading(true);
+
+                AuthManager.login(email, password, rememberMe).then(res => {
+                    if (res.success) {
+                        onLogin();
+                    } else {
+                        setError(res.error || "Invalid credentials");
+                    }
+                    setLoading(false);
+                });
+            };
+
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-md transition-all duration-300" onClick={onClose}></div>
+                    <div className="relative w-full max-w-4xl bg-white/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl overflow-hidden scale-100 animate-modal-pop ring-1 ring-black/5 grid md:grid-cols-2">
+                        {/* Visual Sidebar */}
+                        <div className="hidden md:block relative overflow-hidden bg-slate-900">
+                            <div className="absolute inset-0 z-0">
+                                <img src="/static/modal_side.png" className="w-full h-full object-cover opacity-80" alt="Background" />
+                                <div className="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-transparent to-slate-900/90"></div>
+                            </div>
+
+                            <div className="relative z-10 h-full flex flex-col justify-between p-12 text-white">
+                                <div>
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/30">
+                                            <Icons.LayoutDashboard size={18} className="text-white" />
+                                        </div>
+                                        <span className="font-heading font-bold text-lg tracking-tight">Data Governor</span>
+                                    </div>
+                                    <h3 className="text-3xl font-heading font-bold leading-tight mb-4">Welcome Back to <br />Central Command</h3>
+                                    <p className="text-blue-100/70 leading-relaxed font-light">Access your executive dashboard and real-time analytics.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Form Section */}
+                        <div className="p-8 md:p-12 flex flex-col justify-center">
+                            <div className="mb-8">
+                                <h2 className="text-3xl font-bold text-slate-800 font-heading">Welcome Back</h2>
+                                <p className="text-slate-500 mt-2">Please enter your details to sign in.</p>
+                            </div>
+
+                            {error && <div className="mb-6 p-4 bg-red-50 text-red-600 text-sm rounded-xl flex items-center gap-3 border border-red-100"><Icons.X size={18} /> {error}</div>}
+
+                            <form onSubmit={handleLogin} className="space-y-5">
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-1.5 ml-1">Email Address</label>
+                                    <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" placeholder="name@adventz.com" />
+                                </div>
+                                <div>
+                                    <div className="flex justify-between items-center mb-1.5 ml-1">
+                                        <label className="block text-sm font-bold text-slate-700">Password</label>
+                                    </div>
+                                    <input type="password" required value={password} onChange={e => setPassword(e.target.value)} className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand-blue outline-none transition-all focus:ring-2 focus:ring-blue-500/10" placeholder="••••••••" />
+                                </div>
+
+                                <div className="flex items-center gap-2 ml-1">
+                                    <input
+                                        type="checkbox"
+                                        id="rememberMe"
+                                        checked={rememberMe}
+                                        onChange={e => setRememberMe(e.target.checked)}
+                                        className="w-4 h-4 rounded border-slate-300 text-brand-blue focus:ring-brand-blue"
+                                    />
+                                    <label htmlFor="rememberMe" className="text-sm text-slate-600 select-none cursor-pointer">Remember Me</label>
+                                </div>
+
+                                <button disabled={loading} className="w-full py-4 bg-brand-blue text-white rounded-xl font-bold shadow-xl hover:shadow-blue-500/30 transition-all transform active:scale-[0.99] mt-2 text-lg">{loading ? "Authenticating..." : "Login"}</button>
+                            </form>
+
+                            <div className="mt-8 text-center pt-6 border-t border-slate-100">
+                                <span className="text-slate-500">Don't have an account? </span>
+                                <button onClick={onSwitchSignup} className="font-bold text-brand-blue hover:underline">Create Account</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            const [view, setView] = useState("landing");
+            const [modal, setModal] = useState(null); // 'login', 'signup', 'forgot'
+
+            useEffect(() => {
+                const session = AuthManager.checkSession();
+                if (session) setView("dashboard");
+            }, []);
+
+            const closeModals = () => setModal(null);
+            const handleLogout = () => {
+                AuthManager.logout();
+                setView("landing");
+            };
+
+            if (view === "dashboard") {
+                return <Dashboard onLogout={handleLogout} />;
+            }
+
+            return (
+                <>
+                    <LandingPage
+                        onLogin={() => setModal('login')}
+                        onSignup={() => setModal('signup')}
+                    />
+
+                    <LoginModal
+                        isOpen={modal === 'login'}
+                        onClose={closeModals}
+                        onLogin={() => { closeModals(); setView("dashboard"); }}
+                        onSwitchSignup={() => setModal('signup')}
+                        onSwitchForgot={() => setModal('forgot')}
+                    />
+
+                    <SignupModal
+                        isOpen={modal === 'signup'}
+                        onClose={closeModals}
+                        onSwitchLogin={() => setModal('login')}
+                    />
+
+                    <ForgotPasswordModal
+                        isOpen={modal === 'forgot'}
+                        onClose={closeModals}
+                        onSwitchLogin={() => setModal('login')}
+                    />
+                </>
+            );
+        }
+
+        /* ---------------- EXISTING DASHBOARD (RENAMED) ---------------- */
+        function Dashboard({ onLogout }) {
+            const [projects, setProjects] = useState([]);
+            const [activeProjectId, setActiveProjectId] = useState(null);
+            const [isProjectsLoading, setIsProjectsLoading] = useState(true);
+            const [isTabLoading, setIsTabLoading] = useState(false);
+
+            // Fetch Projects with loading state
+            useEffect(() => {
+                setIsProjectsLoading(true);
+                const token = AuthManager.getToken();
+                fetch(`${API_URL}/dashboard/projects`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                    .then(res => {
+                        if (!res.ok) throw new Error(`Status ${res.status}`);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (Array.isArray(data)) {
+                            setProjects(data);
+                            if (data.length > 0) setActiveProjectId(data[0].id);
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Failed to load projects", err);
+                    })
+                    .finally(() => {
+                        setIsProjectsLoading(false);
+                    });
+            }, []);
+
+            // Derived Data
+            const data = useMemo(() => {
+                const active = projects.find(p => p.id === activeProjectId);
+                return active ? active.data : [];
+            }, [projects, activeProjectId]);
+            const [tab, setTab] = useState("dashboard");
+            const [prevTab, setPrevTab] = useState("dashboard");
+            const [inflation, setInflation] = useState(5.5);
+
+            // Instant tab switch with brief skeleton flash for perceived performance
+            const handleTabChange = (newTab) => {
+                if (newTab === tab) return;
+                setPrevTab(tab);
+                setIsTabLoading(true);
+                setTab(newTab);
+                // Very short timeout for instant feel but showing skeleton briefly
+                setTimeout(() => {
+                    setIsTabLoading(false);
+                }, 100);
+            };
+
+            const [search, setSearch] = useState("");
+            const [showAll, setShowAll] = useState(false);
+            const [dashVendor, setDashVendor] = useState("All");
+            const [dashRange, setDashRange] = useState("All");
+            const [showImportModal, setShowImportModal] = useState(false);
+            const [dragActive, setDragActive] = useState(false);
+            const [selectedFile, setSelectedFile] = useState(null);
+
+            const downloadSample = () => {
+                const ws = XLSX.utils.json_to_sheet([
+                    { "PO Number": "PO-2024-001", "Vendor Name": "Acme Corp", "Item Description": "High Performance Laptop", "Item Basic Price": 120000, "PO Date": "2024-01-15", "Project Name": "IT Infrastructure Upgrade" },
+                    { "PO Number": "PO-2024-002", "Vendor Name": "Globex Inc", "Item Description": "Server Rack Unit", "Item Basic Price": 45000, "PO Date": "2024-02-20", "Project Name": "Data Center Expansion" },
+                ]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Template");
+                XLSX.writeFile(wb, "Procurement_Import_Template.xlsx");
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragActive(false);
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    const file = e.dataTransfer.files[0];
+                    const validTypes = ['.xlsx', '.xls'];
+                    const extension = '.' + file.name.split('.').pop().toLowerCase();
+                    if (validTypes.includes(extension)) {
+                        setSelectedFile(file);
+                    } else {
+                        alert("Error: Only .xlsx and .xls files are allowed.");
+                    }
+                }
+            };
+
+            const handleModalImport = () => {
+                if (selectedFile) {
+                    handleFile(selectedFile);
+                    setShowImportModal(false);
+                    setSelectedFile(null);
+                }
+            };
+
+            const [chat, setChat] = useState([{
+                role: "system",
+                text: "System Ready.\nInflation Model: Time-Based Compound (from PO Date)\nAvailable Commands:\n- total spend\n- count records\n- inflation rate\n- highest price\n- average price\n- vendor summary\n- item details\n- export data\n- status"
+            }]);
+            const [input, setInput] = useState("");
+            const [isLoading, setIsLoading] = useState(false);
+            const endRef = useRef(null);
+
+            useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }) }, [chat]);
+
+            // Modal ESC Key Listener & Body Scroll Lock
+            useEffect(() => {
+                const handleEsc = (e) => {
+                    if (e.key === 'Escape') setShowImportModal(false);
+                };
+                if (showImportModal) {
+                    window.addEventListener('keydown', handleEsc);
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'unset';
+                }
+                return () => {
+                    window.removeEventListener('keydown', handleEsc);
+                    document.body.style.overflow = 'unset';
+                };
+            }, [showImportModal]);
+
+            const processed = useMemo(() => {
+                if (!data) return [];
+                const today = new Date();
+
+                // Helper function to parse dates including Excel serial numbers
+                const parseDate = (dateValue) => {
+                    if (!dateValue) return null;
+
+                    // Check if it's an Excel serial number (numeric)
+                    if (typeof dateValue === 'number' || (!isNaN(Number(dateValue)) && String(dateValue).match(/^\d+\.?\d*$/))) {
+                        const excelSerial = Number(dateValue);
+                        if (excelSerial > 1 && excelSerial < 100000) { // Valid Excel date range
+                            const excelEpoch = new Date(1899, 11, 30);
+                            return new Date(excelEpoch.getTime() + excelSerial * 24 * 60 * 60 * 1000);
+                        }
+                    }
+
+                    // Try parsing as string date
+                    const parsed = new Date(dateValue);
+                    if (!isNaN(parsed.getTime())) {
+                        return parsed;
+                    }
+
+                    return null;
+                };
+
+                // Helper to format date for display
+                const formatDateDisplay = (dateValue) => {
+                    const parsed = parseDate(dateValue);
+                    if (parsed) {
+                        return parsed.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+                    }
+                    return dateValue || 'N/A';
+                };
+
+                return data.map(d => {
+                    const rate = inflation / 100;
+
+                    // Calculate years elapsed from PO Date to today
+                    let yearsElapsed = 0;
+                    const poDate = parseDate(d.date);
+
+                    if (poDate) {
+                        const msElapsed = today - poDate;
+                        yearsElapsed = msElapsed / (365.25 * 24 * 60 * 60 * 1000);
+                        yearsElapsed = Math.max(0, yearsElapsed); // Ensure non-negative
+                    }
+
+                    // Apply compound inflation: Future Value = Present Value × (1 + rate)^years
+                    const adjusted = d.price * Math.pow(1 + rate, yearsElapsed);
+
+                    return {
+                        ...d,
+                        dateFormatted: formatDateDisplay(d.date),
+                        yearsElapsed: yearsElapsed,
+                        adj5: d.price * Math.pow(1.05, yearsElapsed),
+                        adj8: d.price * Math.pow(1.08, yearsElapsed),
+                        adj10: d.price * Math.pow(1.10, yearsElapsed),
+                        adjusted: adjusted,
+                    };
+                });
+            }, [data, inflation]);
+
+            const dashboardData = useMemo(() => {
+                return processed.filter(d => {
+                    const vendorMatch = dashVendor === "All" || d.vendor === dashVendor;
+                    let rangeMatch = true;
+                    if (dashRange === "< 1k") rangeMatch = d.adjusted < 1000;
+                    if (dashRange === "1k-10k") rangeMatch = d.adjusted >= 1000 && d.adjusted <= 10000;
+                    if (dashRange === "> 10k") rangeMatch = d.adjusted > 10000;
+                    return vendorMatch && rangeMatch;
+                });
+            }, [processed, dashVendor, dashRange]);
+
+            const uniqueVendors = useMemo(() => ["All", ...new Set(processed.map(d => d.vendor))].sort(), [processed]);
+
+            const vendorStats = useMemo(() => {
+                const map = {};
+                dashboardData.forEach(d => {
+                    map[d.vendor] = (map[d.vendor] || 0) + d.adjusted;
+                });
+                const sorted = Object.entries(map).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+                if (sorted.length <= 5) return sorted;
+                const top5 = sorted.slice(0, 5);
+                const others = sorted.slice(5).reduce((acc, curr) => acc + curr.value, 0);
+                return [...top5, { name: "Others", value: others }];
+            }, [dashboardData]);
+
+            const topItems = useMemo(() => {
+                return [...dashboardData].sort((a, b) => b.adjusted - a.adjusted).slice(0, 5);
+            }, [dashboardData]);
+
+            const radarData = useMemo(() => {
+                const vendorProfile = {};
+                dashboardData.forEach(d => {
+                    if (!vendorProfile[d.vendor]) vendorProfile[d.vendor] = { name: d.vendor, spend: 0, count: 0, maxPrice: 0 };
+                    vendorProfile[d.vendor].spend += d.adjusted;
+                    vendorProfile[d.vendor].count += 1;
+                    vendorProfile[d.vendor].maxPrice = Math.max(vendorProfile[d.vendor].maxPrice, d.adjusted);
+                });
+                const profiles = Object.values(vendorProfile);
+                if (!profiles.length) return [];
+                const maxSpend = Math.max(...profiles.map(p => p.spend));
+                const maxCount = Math.max(...profiles.map(p => p.count));
+                return profiles.slice(0, 6).map(p => ({
+                    subject: p.name,
+                    A: (p.spend / maxSpend) * 100,
+                    B: (p.count / maxCount) * 100,
+                    fullMark: 100
+                }));
+            }, [dashboardData]);
+
+            const analytics = useMemo(() => {
+                if (!processed.length) return null;
+                const total = dashboardData.reduce((a, b) => a + b.adjusted, 0);
+                return { total, count: dashboardData.length };
+            }, [processed, dashboardData]);
+
+            const filtered = useMemo(() => {
+                const f = processed.filter(r =>
+                    r.vendor.toLowerCase().includes(search.toLowerCase()) ||
+                    r.item.toLowerCase().includes(search.toLowerCase())
+                );
+                return showAll ? f : f.slice(0, 10);
+            }, [processed, search, showAll]);
+
+            const handleFile = (file) => {
+                if (!file) return;
+                const validTypes = ['.xlsx', '.xls', '.xlsm'];
+                const extension = '.' + file.name.split('.').pop().toLowerCase();
+                if (!validTypes.includes(extension)) {
+                    alert("Only Excel files (.xlsx, .xls) are allowed.");
+                    return;
+                }
+                setIsLoading(true);
+                setChat(prev => [...prev, { role: 'system', text: `Processing file input: ${file.name}...` }]);
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const wb = XLSX.read(data, { type: 'array' });
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+                        if (!rows || rows.length === 0) throw new Error("Empty dataset detected.");
+
+                        const firstRow = rows[0];
+                        const requiredCols = ["PO Number", "Vendor Name", "Item Description", "Item Basic Price", "PO Date", "Project Name"];
+                        const fileCols = Object.keys(firstRow);
+                        const missing = requiredCols.filter(col => !fileCols.some(fc => fc.trim().toLowerCase() === col.toLowerCase()));
+                        if (missing.length > 0) throw new Error(`Missing required columns: ${missing.join(", ")}`);
+
+                        const processed = rows.map((r, idx) => {
+                            const getVal = (keyPart) => {
+                                const foundKey = Object.keys(r).find(k => k.toLowerCase().includes(keyPart.toLowerCase()));
+                                return foundKey ? r[foundKey] : "";
+                            };
+                            const price = Number(String(getVal("Item Basic Price") || 0).replace(/[^0-9.-]/g, ''));
+                            if (!price) return null;
+
+                            // Parse PO Date - handle Excel serial numbers and various formats
+                            let poDateValue = getVal("PO Date");
+                            let formattedDate = '';
+
+                            if (poDateValue) {
+                                // Check if it's an Excel serial number (numeric)
+                                if (typeof poDateValue === 'number' || !isNaN(Number(poDateValue))) {
+                                    const excelSerial = Number(poDateValue);
+                                    // Excel dates start from 1900-01-01 (serial = 1)
+                                    // But Excel has a bug where it thinks 1900 was a leap year, so we adjust
+                                    const excelEpoch = new Date(1899, 11, 30); // Dec 30, 1899
+                                    const dateObj = new Date(excelEpoch.getTime() + excelSerial * 24 * 60 * 60 * 1000);
+                                    formattedDate = dateObj.toISOString().split('T')[0]; // YYYY-MM-DD
+                                } else {
+                                    // Try parsing as string date
+                                    const parsed = new Date(poDateValue);
+                                    if (!isNaN(parsed.getTime())) {
+                                        formattedDate = parsed.toISOString().split('T')[0];
+                                    } else {
+                                        formattedDate = String(poDateValue); // Keep as-is
+                                    }
+                                }
+                            }
+
+                            return {
+                                id: idx,
+                                vendor: String(getVal("Vendor Name") || "Unknown").trim(),
+                                item: String(getVal("Item Description") || "Unspecified").trim(),
+                                price: price,
+                                date: formattedDate,
+                                poNumber: getVal("PO Number"),
+                                project: getVal("Project Name")
+                            };
+                        }).filter(x => x && x.price > 0);
+
+                        if (processed.length === 0) throw new Error("No valid records found. Ensure 'Item Basic Price' is numeric.");
+
+                        const projectData = {
+                            name: file.name.replace(/\.[^/.]+$/, ""),
+                            data: processed
+                        };
+
+                        // Save to API
+                        const token = AuthManager.getToken();
+                        fetch(`${API_URL}/dashboard/projects`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(projectData)
+                        })
+                            .then(res => {
+                                if (!res.ok) throw new Error("Server Error");
+                                return res.json();
+                            })
+                            .then(newProject => {
+                                setProjects(prev => [...prev, newProject]);
+                                setActiveProjectId(newProject.id);
+                                setChat(prev => [...prev, { role: 'system', text: `Success: Project '${newProject.name}' imported with ${processed.length} records.` }]);
+                                setTab('dashboard');
+                            })
+                            .catch(err => {
+                                alert("Failed to save project to server: " + err.message);
+                            });
+
+                    } catch (err) {
+                        alert(err.message);
+                        setChat(prev => [...prev, { role: 'system', text: `Error: ${err.message}` }]);
+                    } finally {
+                        setIsLoading(false);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            };
+
+            const exportData = (type) => {
+                const dataToExport = search ? filtered : processed;
+                if (!dataToExport || dataToExport.length === 0) {
+                    setChat(prev => [...prev, { role: 'bot', text: "System: No records to export." }]);
+                    return;
+                }
+                if (type === 'excel') {
+                    const ws = XLSX.utils.json_to_sheet(dataToExport.map(r => ({
+                        "Vendor": r.vendor,
+                        "Item Description": r.item,
+                        "PO Date": r.date || 'N/A',
+                        "Years Elapsed": r.yearsElapsed ? r.yearsElapsed.toFixed(2) : '0.00',
+                        "Base Cost": r.price,
+                        "Adjusted Cost": r.adjusted,
+                        "Inflation Rate": `${inflation}%`
+                    })));
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, "Procurement Data");
+                    XLSX.writeFile(wb, "data_governor_export.xlsx");
+                } else {
+                    const pdf = new jsPDF();
+                    pdf.setFontSize(16);
+                    pdf.text("SIMON India - Procurement Report", 14, 15);
+                    pdf.setFontSize(10);
+                    pdf.text(`Generated: ${new Date().toLocaleString()}`, 14, 22);
+                    pdf.text(`Annual Inflation Rate: ${inflation}% (Time-Based Compound) | Records: ${dataToExport.length}`, 14, 27);
+                    let y = 40;
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text("Vendor", 14, y); pdf.text("Item", 60, y); pdf.text("Base", 140, y); pdf.text("Adjusted", 170, y);
+                    pdf.line(14, y + 2, 200, y + 2);
+                    y += 10;
+                    pdf.setFont(undefined, 'normal');
+                    dataToExport.forEach(r => {
+                        const vendor = r.vendor.length > 15 ? r.vendor.substring(0, 15) + "..." : r.vendor;
+                        const item = r.item.length > 25 ? r.item.substring(0, 25) + "..." : r.item;
+                        pdf.text(vendor, 14, y); pdf.text(item, 60, y); pdf.text(r.price.toFixed(0), 140, y); pdf.text(r.adjusted.toFixed(0), 170, y);
+                        y += 7;
+                        if (y > 280) { pdf.addPage(); y = 20; }
+                    });
+                    pdf.save("simon_india_report.pdf");
+                }
+            };
+
+            const ask = (q) => {
+                if (!q.trim()) return;
+                const userQ = q.trim();
+                const lowerQ = userQ.toLowerCase();
+                setChat(prev => [...prev, { role: "user", text: userQ }]);
+                setTimeout(() => {
+                    let response = "System: Invalid input. Please use a supported command.\nType 'help' to view available commands.";
+                    if (lowerQ.includes("help") || lowerQ.includes("commands")) {
+                        response = "Available Commands:\n- total spend\n- count records\n- inflation rate\n- highest price\n- average price\n- vendor summary\n- item details\n- export data\n- status\n- clear chat";
+                    } else if (!processed || processed.length === 0) {
+                        response = "System: No dataset loaded. Please upload a file via the Dashboard to initialize analytics.";
+                    } else if (lowerQ.includes("total") || lowerQ.includes("spend")) {
+                        response = `System: Computed Total Spend (Adjusted) is ₹${analytics.total.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+                    } else if (lowerQ.includes("inflation") || lowerQ.includes("rate")) {
+                        response = `System: Current Annual Inflation Rate: ${inflation}%. Algorithm: Time-Based Compound Inflation (calculated from PO Date to present).`;
+                    } else if (lowerQ.includes("count") || lowerQ.includes("records")) {
+                        response = `System: Dataset contains ${processed.length} active records.`;
+                    }
+                    const inflationMatch = lowerQ.match(/(?:inflation|rate).*?(\d+(?:\.\d+)?)/);
+                    if (inflationMatch) {
+                        const newRate = parseFloat(inflationMatch[1]);
+                        setInflation(newRate);
+                        response = `System: Inflation Rate updated to ${newRate}%.`;
+                    } else if (lowerQ.includes("highest") || lowerQ.includes("max")) {
+                        const max = processed.reduce((prev, current) => (prev.adjusted > current.adjusted) ? prev : current);
+                        const years = max.yearsElapsed ? max.yearsElapsed.toFixed(2) : '0.00';
+                        response = `System: Highest value item is '${max.item}' from ${max.vendor}. Base Cost: ${formatCurrency(max.price)} | Adjusted (${years} years @ ${inflation}%): ${formatCurrency(max.adjusted)}`;
+                    } else if (lowerQ.includes("average") || lowerQ.includes("avg")) {
+                        const avg = analytics.total / processed.length;
+                        response = `System: Average adjusted cost per item is ${formatCurrency(avg)}.`;
+                    } else if (lowerQ.includes("vendor")) {
+                        const uniqueVendors = [...new Set(processed.map(p => p.vendor))];
+                        const details = uniqueVendors.map(v => {
+                            const spend = processed.filter(p => p.vendor === v).reduce((a, b) => a + b.adjusted, 0);
+                            return `${v}: ${formatCurrency(spend)}`;
+                        }).join(" | ");
+                        response = `System: Vendor Directory: ${details}`;
+                    } else if (lowerQ.includes("item detail")) {
+                        const list = processed.map(p => `${p.item} [Base: ${formatCurrency(p.price)} -> Adj: ${formatCurrency(p.adjusted)}]`).join(" | ");
+                        response = `System: Item Manifest: ${list}`;
+                    } else if (lowerQ.includes("status")) {
+                        response = `System: STATUS: ONLINE | RECORDS: ${processed.length} | INFLATION: ${inflation}%`;
+                    } else if (lowerQ === "clear" || lowerQ === "clear chat") {
+                        setChat([{ role: "system", text: "System Ready. Chat cleared." }]);
+                        return;
+                    }
+                    setChat(prev => [...prev, { role: "bot", text: response }]);
+                }, 400);
+            };
+
+            const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
+
+            return (
+                <div className="flex w-full h-full bg-brand-bg">
+                    {/* SIDEBAR */}
+                    {/* SIDEBAR */}
+                    <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 z-30 shadow-xl transition-all duration-300">
+                        <div className="h-20 flex items-center gap-3 px-6 border-b border-slate-100 bg-white/80 backdrop-blur">
+                            <img src="static/logo.png" alt="Logo" className="h-8 w-auto object-contain rounded-lg" />
+                            <div className="flex flex-col">
+                                <span className="font-bold text-slate-800 tracking-tight font-heading text-lg">SIMON India</span>
+                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Data Governor</span>
+                            </div>
+                        </div>
+
+                        <nav className="flex-1 py-8 space-y-2 px-4">
+                            {[
+                                { id: 'dashboard', icon: Icons.LayoutDashboard, label: 'Executive Overview' },
+                                { id: 'data', icon: Icons.Database, label: 'Procurement Records' },
+                                { id: 'chat', icon: Icons.MessageSquare, label: 'System Assistant' }
+                            ].map(item => (
+                                <div key={item.id}
+                                    className={`flex items-center px-4 py-3.5 rounded-xl cursor-pointer transition-all duration-100 group instant-click ${tab === item.id ? 'bg-gradient-to-r from-blue-50 to-white border-l-4 border-brand-blue text-brand-blue font-bold shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium'}`}
+                                    onClick={() => handleTabChange(item.id)}>
+                                    <item.icon className={`transition-colors ${tab === item.id ? 'text-brand-blue' : 'text-slate-400 group-hover:text-slate-600'}`} size={20} />
+                                    <span className="ml-3 text-sm">{item.label}</span>
+                                </div>
+                            ))}
+                        </nav>
+
+                        <div className="p-6 border-t border-slate-100 bg-slate-50/50">
+                            <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                                <div className="mb-4">
+                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-2 flex justify-between">
+                                        <span>Inflation Model</span>
+                                        <span className="text-brand-blue">{inflation}%</span>
+                                    </label>
+                                    <div className="flex items-center gap-3">
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="20"
+                                            step="0.1"
+                                            value={inflation}
+                                            onChange={(e) => setInflation(parseFloat(e.target.value))}
+                                            className="flex-1 h-2 bg-slate-100 rounded-full appearance-none cursor-pointer accent-brand-blue hover:accent-blue-600 transition-all"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2 justify-between">
+                                    <button onClick={() => setInflation(prev => Math.max(0, Number((prev - 0.1).toFixed(1))))} className="p-2 rounded-lg bg-slate-50 hover:bg-white hover:shadow-md text-slate-500 hover:text-red-500 transition-all border border-transparent hover:border-slate-100">
+                                        <Icons.Minus size={14} />
+                                    </button>
+                                    <div className="text-center font-mono text-xs text-slate-400">Rate Adjustment</div>
+                                    <button onClick={() => setInflation(prev => Math.min(20, Number((prev + 0.1).toFixed(1))))} className="p-2 rounded-lg bg-slate-50 hover:bg-white hover:shadow-md text-slate-500 hover:text-green-500 transition-all border border-transparent hover:border-slate-100">
+                                        <Icons.Plus size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* MAIN CONTENT */}
+                    <main className="flex-1 flex flex-col min-w-0 bg-brand-bg relative overflow-hidden">
+                        {/* HEADER */}
+                        <header className="h-20 border-b border-slate-200 bg-white/80 backdrop-blur-md flex items-center justify-between px-8 sticky top-0 z-20 shrink-0 shadow-sm transition-all">
+                            <div className="flex flex-col">
+                                <h2 className="text-2xl font-bold text-slate-800 font-heading tracking-tight">
+                                    {tab === 'dashboard' && 'Dashboard'}
+                                    {tab === 'data' && 'Data Management'}
+                                    {tab === 'chat' && 'Assistant'}
+                                </h2>
+                                <p className="text-xs text-slate-400 font-medium">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                {projects.length > 0 && (
+                                    <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Active Project</span>
+                                        <select
+                                            value={activeProjectId || ""}
+                                            onChange={e => setActiveProjectId(Number(e.target.value))}
+                                            className="bg-transparent text-sm text-slate-700 outline-none font-bold min-w-[140px] cursor-pointer"
+                                        >
+                                            {projects.map((p, idx) => <option key={p.id || idx} value={p.id}>{p.name}</option>)}
+                                        </select>
+                                    </div>
+                                )}
+
+                                {projects.length > 0 && (
+                                    <button onClick={() => {
+                                        if (!activeProjectId) return;
+                                        const token = AuthManager.getToken();
+                                        fetch(`${API_URL}/dashboard/projects/${activeProjectId}`, {
+                                            method: 'DELETE',
+                                            headers: { 'Authorization': `Bearer ${token}` }
+                                        })
+                                            .then(() => {
+                                                const remaining = projects.filter(p => p.id !== activeProjectId);
+                                                setProjects(remaining);
+                                                setActiveProjectId(remaining.length > 0 ? remaining[0].id : null);
+                                            });
+                                    }} className="text-slate-400 hover:text-red-500 transition-colors p-2.5 rounded-xl hover:bg-red-50 hover:shadow-sm" title="Delete Project">
+                                        <Icons.Trash size={18} />
+                                    </button>
+                                )}
+
+                                <div className="h-8 w-px bg-slate-200 mx-2"></div>
+
+                                <button
+                                    onClick={() => setShowImportModal(true)}
+                                    className="btn-primary instant-click px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:-translate-y-0.5 transition-all"
+                                >
+                                    <Icons.Upload size={18} />
+                                    <span>{isLoading ? "Processing..." : (projects.length > 0 ? "New Import" : "Import Excel")}</span>
+                                </button>
+
+                                <button
+                                    onClick={onLogout}
+                                    className="px-4 py-2.5 text-slate-500 hover:text-red-600 transition-colors rounded-xl hover:bg-red-50 border border-transparent hover:border-red-100 flex items-center gap-2"
+                                    title="Secure Logout"
+                                >
+                                    <Icons.LogOut size={18} />
+                                    <span className="text-sm font-bold">Logout</span>
+                                </button>
+                            </div>
+                        </header>
+
+                        {/* Loading Bar at top */}
+                        <LoadingBar isLoading={isProjectsLoading || isLoading} />
+
+                        {/* VIEWPORT */}
+                        <div className="flex-1 overflow-auto p-8 relative custom-scrollbar">
+                            {/* Show skeleton while loading projects initially */}
+                            {isProjectsLoading && tab === 'dashboard' && <DashboardSkeleton />}
+                            {isProjectsLoading && tab === 'data' && <DataTableSkeleton />}
+                            {isProjectsLoading && tab === 'chat' && <ChatSkeleton />}
+
+                            {/* Show skeleton during tab transitions for instant feel */}
+                            {!isProjectsLoading && isTabLoading && tab === 'dashboard' && <DashboardSkeleton />}
+                            {!isProjectsLoading && isTabLoading && tab === 'data' && <DataTableSkeleton />}
+                            {!isProjectsLoading && isTabLoading && tab === 'chat' && <ChatSkeleton />}
+
+                            {/* Actual Dashboard Content */}
+                            {!isProjectsLoading && !isTabLoading && tab === 'dashboard' && (
+                                <div className="space-y-6 max-w-7xl mx-auto pb-10 tab-content">
+                                    {!processed.length ? (
+                                        <div className="flex flex-col items-center justify-center h-[60vh] border-2 border-dashed border-brand-border rounded-2xl bg-white text-brand-muted">
+                                            <div className="bg-brand-soft p-4 rounded-full mb-4 shadow-sm">
+                                                <Icons.Upload size={32} className="text-brand-blue" />
+                                            </div>
+                                            <h3 className="text-xl font-heading font-semibold text-brand-text">No Data Available</h3>
+                                            <p className="text-sm mt-2 text-brand-secondary">Import a dataset to generate executive analytics.</p>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            {/* SLICER TOOLBAR */}
+                                            <div className="flex flex-wrap items-center gap-6 bg-white p-4 rounded-xl border border-brand-border shadow-card">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-xs font-bold text-brand-muted uppercase tracking-wider">Vendor Filter</span>
+                                                    <select value={dashVendor} onChange={e => setDashVendor(e.target.value)} className="bg-slate-50 border border-brand-border text-sm text-brand-text rounded-lg px-3 py-1.5 outline-none focus:border-brand-accent min-w-[140px]">
+                                                        {uniqueVendors.map(v => <option key={v} value={v}>{v}</option>)}
+                                                    </select>
+                                                </div>
+                                                <div className="w-px h-8 bg-brand-border hidden sm:block"></div>
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-xs font-bold text-brand-muted uppercase tracking-wider">Price Range</span>
+                                                    <select value={dashRange} onChange={e => setDashRange(e.target.value)} className="bg-slate-50 border border-brand-border text-sm text-brand-text rounded-lg px-3 py-1.5 outline-none focus:border-brand-accent min-w-[140px]">
+                                                        {["All", "< 1k", "1k-10k", "> 10k"].map(r => <option key={r} value={r}>{r}</option>)}
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            {/* KPI GRID */}
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card card-hover transition-all relative overflow-hidden group">
+                                                    <div className="absolute top-4 right-4 p-3 bg-blue-50 rounded-lg text-brand-blue"><Icons.LayoutDashboard size={24} /></div>
+                                                    <p className="text-xs font-bold text-brand-blue uppercase tracking-wider">Total Projected Spend</p>
+                                                    <p className="text-3xl font-heading font-bold text-brand-text mt-2">{formatCurrency(analytics.total)}</p>
+                                                    <div className="mt-3 text-xs text-brand-blue flex items-center gap-1 font-medium bg-brand-soft inline-block px-2 py-1 rounded">
+                                                        <span>adjusted for {inflation}% inflation</span>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card card-hover transition-all relative overflow-hidden group">
+                                                    <div className="absolute top-4 right-4 p-3 bg-emerald-50 rounded-lg text-emerald-600"><Icons.Database size={24} /></div>
+                                                    <p className="text-xs font-bold text-brand-blue uppercase tracking-wider">Total Records</p>
+                                                    <p className="text-3xl font-heading font-bold text-brand-text mt-2">{analytics.count}</p>
+                                                    <p className="mt-3 text-xs text-brand-secondary">records processed successfully</p>
+                                                </div>
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card card-hover transition-all relative overflow-hidden group">
+                                                    <div className="absolute top-4 right-4 p-3 bg-amber-50 rounded-lg text-amber-600"><Icons.Layout size={24} /></div>
+                                                    <p className="text-xs font-bold text-brand-blue uppercase tracking-wider">Inflation Risk</p>
+                                                    <p className="text-3xl font-heading font-bold text-red-500 mt-2">High</p>
+                                                    <p className="mt-3 text-xs text-brand-secondary">based on &gt;4% rate threshold</p>
+                                                </div>
+                                            </div>
+
+                                            {/* CHARTS ROW 1 */}
+                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-96">
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card flex flex-col">
+                                                    <h3 className="text-sm font-bold text-brand-indigo mb-6 font-heading tracking-wide">Spend Trend Projection</h3>
+                                                    <div className="flex-1 w-full">
+                                                        <ResponsiveContainer width="100%" height="100%">
+                                                            <AreaChart data={dashboardData}>
+                                                                <defs>
+                                                                    <linearGradient id="colorSplit" x1="0" y1="0" x2="0" y2="1">
+                                                                        <stop offset="5%" stopColor="#1b7fc6" stopOpacity={0.2} />
+                                                                        <stop offset="95%" stopColor="#1b7fc6" stopOpacity={0} />
+                                                                    </linearGradient>
+                                                                </defs>
+                                                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.8} />
+                                                                <XAxis dataKey="id" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
+                                                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `${v / 1000}k`} />
+                                                                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '8px', color: '#0f172a', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }} />
+                                                                <Area type="monotone" dataKey="adjusted" stroke="#1b7fc6" strokeWidth={3} fill="url(#colorSplit)" />
+                                                            </AreaChart>
+                                                        </ResponsiveContainer>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card flex flex-col">
+                                                    <h3 className="text-sm font-bold text-brand-indigo mb-6 font-heading tracking-wide">Vendor Market Share</h3>
+                                                    <div className="flex-1 w-full">
+                                                        <ResponsiveContainer width="100%" height="100%">
+                                                            <PieChart>
+                                                                <Pie data={vendorStats} cx="50%" cy="50%" innerRadius={80} outerRadius={110} paddingAngle={4} dataKey="value" stroke="none">
+                                                                    {vendorStats.map((entry, index) => (
+                                                                        <Cell key={`cell-${index}`} fill={['#1b7fc6', '#27a3ff', '#60a5fa', '#93c5fd', '#c4b5fd', '#cbd5e1'][index % 6]} />
+                                                                    ))}
+                                                                </Pie>
+                                                                <Tooltip formatter={(value) => formatCurrency(value)} contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '8px', color: '#0f172a', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }} />
+                                                                <Legend verticalAlign="middle" align="right" layout="vertical" iconType="circle" />
+                                                            </PieChart>
+                                                        </ResponsiveContainer>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* CHARTS ROW 2 */}
+                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-80">
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card flex flex-col">
+                                                    <h3 className="text-sm font-bold text-brand-indigo mb-6 font-heading tracking-wide">Cost Structure Analysis</h3>
+                                                    <div className="flex-1 w-full">
+                                                        <ResponsiveContainer width="100%" height="100%">
+                                                            <ComposedChart data={dashboardData.slice(0, 15)}>
+                                                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.8} />
+                                                                <XAxis dataKey="id" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} />
+                                                                <YAxis stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `${v / 1000}k`} />
+                                                                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '8px', color: '#0f172a', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }} />
+                                                                <Bar dataKey="price" fill="#1b7fc6" name="Base Price" radius={[4, 4, 0, 0]} barSize={12} />
+                                                                <Line type="monotone" dataKey="adjusted" stroke="#ef4444" strokeWidth={2} name="Inflation Impact" dot={false} />
+                                                            </ComposedChart>
+                                                        </ResponsiveContainer>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-white p-6 rounded-xl border border-brand-border shadow-card flex flex-col">
+                                                    <h3 className="text-sm font-bold text-brand-indigo mb-6 font-heading tracking-wide">Top Items Leaderboard</h3>
+                                                    <div className="flex-1 w-full">
+                                                        <ResponsiveContainer width="100%" height="100%">
+                                                            <BarChart data={topItems} layout="vertical" margin={{ left: 20 }}>
+                                                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.8} horizontal={false} />
+                                                                <XAxis type="number" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => `${v / 1000}k`} />
+                                                                <YAxis dataKey="item" type="category" width={100} stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} tickFormatter={v => v.length > 12 ? v.substring(0, 12) + "..." : v} />
+                                                                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '8px', color: '#0f172a', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }} />
+                                                                <Bar dataKey="adjusted" fill="#10b981" radius={[0, 4, 4, 0]} barSize={20} name="Total Cost" />
+                                                            </BarChart>
+                                                        </ResponsiveContainer>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                            {/* Actual Data Tab Content */}
+                            {!isProjectsLoading && !isTabLoading && tab === 'data' && (
+                                <div className="space-y-6 max-w-7xl mx-auto pb-10 tab-content">
+                                    <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-brand-border shadow-card">
+                                        <div className="relative">
+                                            <input type="text" placeholder="Search records..." value={search} onChange={e => setSearch(e.target.value)}
+                                                className="w-72 pl-10 bg-slate-50 border border-brand-border text-brand-text rounded-lg px-4 py-2 outline-none focus:border-brand-accent transition-colors" />
+                                            <div className="absolute left-3 top-2.5 text-brand-muted"><Icons.Search size={18} /></div>
+                                        </div>
+                                        <div className="flex items-center gap-2 ml-4">
+                                            <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setShowAll(!showAll)}>
+                                                <button
+                                                    type="button"
+                                                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${showAll ? 'bg-brand-blue' : 'bg-slate-200'}`}
+                                                    role="switch"
+                                                    aria-checked={showAll}
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${showAll ? 'translate-x-5' : 'translate-x-0'}`}
+                                                    />
+                                                </button>
+                                                <span className="text-sm text-brand-secondary font-medium group-hover:text-brand-blue transition-colors select-none">Show All</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex gap-3">
+                                            <button onClick={() => exportData('excel')} className="flex items-center gap-2 px-4 py-2 bg-white border border-brand-border rounded-lg text-xs font-bold text-brand-secondary hover:text-brand-blue hover:border-brand-blue transition-all">
+                                                <Icons.Download size={14} /> EXCEL
+                                            </button>
+                                            <button onClick={() => exportData('pdf')} className="flex items-center gap-2 px-4 py-2 bg-white border border-brand-border rounded-lg text-xs font-bold text-brand-secondary hover:text-brand-blue hover:border-brand-blue transition-all">
+                                                <Icons.Download size={14} /> PDF
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white rounded-xl border border-brand-border overflow-hidden shadow-card">
+                                        <table className="w-full text-left text-sm">
+                                            <thead className="bg-slate-50 border-b border-brand-border text-brand-secondary font-bold uppercase tracking-wider text-xs">
+                                                <tr>
+                                                    <th className="px-6 py-4">Vendor</th>
+                                                    <th className="px-6 py-4">Item Description</th>
+                                                    <th className="px-6 py-4 text-right">PO Date</th>
+                                                    <th className="px-6 py-4 text-right">Years Elapsed</th>
+                                                    <th className="px-6 py-4 text-right">Base Cost</th>
+                                                    <th className="px-6 py-4 text-right">Adjusted ({inflation}%)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-brand-border">
+                                                {filtered.map(r => (
+                                                    <tr key={r.id} className="hover:bg-brand-soft/50 transition-colors group">
+                                                        <td className="px-6 py-4 font-medium text-brand-text group-hover:text-brand-blue transition-colors">{r.vendor}</td>
+                                                        <td className="px-6 py-4 text-brand-secondary">{r.item}</td>
+                                                        <td className="px-6 py-4 text-right text-brand-muted text-xs">{r.dateFormatted || 'N/A'}</td>
+                                                        <td className="px-6 py-4 text-right text-green-600 font-medium">{r.yearsElapsed ? r.yearsElapsed.toFixed(2) : '0.00'} yrs</td>
+                                                        <td className="px-6 py-4 text-right text-brand-muted font-mono">₹{r.price.toLocaleString()}</td>
+                                                        <td className="px-6 py-4 text-right text-brand-blue font-mono font-bold">₹{r.adjusted.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+                                                    </tr>
+                                                ))}
+                                                {filtered.length === 0 && (
+                                                    <tr><td colSpan="6" className="px-6 py-12 text-center text-brand-muted">No records found matching your criteria.</td></tr>
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Actual Chat Tab Content */}
+                            {!isProjectsLoading && !isTabLoading && tab === 'chat' && (
+                                <div className="max-w-4xl mx-auto h-[70vh] bg-white rounded-xl border border-brand-border flex flex-col shadow-modal overflow-hidden tab-content">
+                                    <div className="p-5 border-b border-brand-border bg-slate-50">
+                                        <h3 className="text-lg font-heading font-bold text-brand-blue">System Diagnostics & Query</h3>
+                                        <p className="text-xs text-brand-secondary mt-1">SIMON India Intelligent Data Engine</p>
+                                    </div>
+                                    <div className="flex-1 overflow-auto p-6 space-y-4 bg-white custom-scrollbar">
+                                        {chat.map((m, i) => (
+                                            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                                <div className={`max-w-[80%] rounded-2xl px-5 py-3 text-sm shadow-sm ${m.role === 'user' ? 'bg-brand-blue text-white rounded-br-none' : 'bg-slate-100 text-brand-text border border-brand-border rounded-bl-none'}`}>
+                                                    <div className="font-sans leading-relaxed whitespace-pre-wrap">{m.text}</div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <div ref={endRef} />
+                                    </div>
+                                    <div className="p-5 bg-white border-t border-brand-border">
+                                        <form onSubmit={e => { e.preventDefault(); ask(input); setInput(""); }} className="flex gap-3">
+                                            <input value={input} onChange={e => setInput(e.target.value)} placeholder="Enter command or query..."
+                                                className="flex-1 bg-slate-50 border border-brand-border rounded-lg px-4 py-3 text-sm text-brand-text focus:border-brand-accent outline-none font-mono transition-colors" />
+                                            <button className="btn-primary px-6 py-2 rounded-lg font-bold tracking-wide">EXECUTE</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            )}
+
+
+                        </div>
+                    </main>
+
+                    {/* PREMIUM IMPORT MODAL */}
+                    {showImportModal && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/20 backdrop-blur-sm transition-opacity duration-300" onClick={(e) => { if (e.target === e.currentTarget) setShowImportModal(false); }}>
+                            <div className="bg-white w-full max-w-lg rounded-2xl shadow-modal border border-brand-border overflow-hidden scale-100 transition-transform duration-300 flex flex-col max-h-[90vh]">
+                                <div className="flex items-center justify-between px-5 py-4 border-b border-brand-border bg-slate-50 shrink-0">
+                                    <div>
+                                        <h3 className="text-lg font-heading font-bold text-brand-blue tracking-wide">Import Excel Dataset</h3>
+                                        <p className="text-xs text-brand-secondary mt-0.5">Upload a correctly formatted Excel file</p>
+                                    </div>
+                                    <button onClick={() => setShowImportModal(false)} className="text-brand-muted hover:text-brand-text transition-colors p-1 rounded-full hover:bg-slate-200">
+                                        <Icons.X size={20} />
+                                    </button>
+                                </div>
+
+                                <div className="p-5 space-y-4 overflow-y-auto flex-1 flex flex-col custom-scrollbar bg-white">
+                                    <div className="bg-blue-50/50 rounded-lg p-4 border border-blue-100 shrink-0">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <Icons.FileText size={16} className="text-brand-blue" />
+                                            <h4 className="text-sm font-bold text-brand-blue">File Requirements</h4>
+                                        </div>
+                                        <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-brand-secondary list-disc pl-4">
+                                            <li>Supported file types: .xlsx, .xls only</li>
+                                            <li>First row must contain column headers</li>
+                                            <li>No merged cells or empty names</li>
+                                            <li>Date fields must be valid format</li>
+                                            <li>Only the first sheet will be processed</li>
+                                        </ul>
+                                    </div>
+
+                                    <div>
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <Icons.Layout size={16} className="text-green-500" />
+                                            <h4 className="text-sm font-bold text-brand-green">Required Columns</h4>
+                                        </div>
+                                        <div className="bg-slate-50 border border-brand-border rounded-lg p-3">
+                                            <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-brand-text font-mono">
+                                                <li>• PO Number</li>
+                                                <li>• Vendor Name</li>
+                                                <li>• Item Description</li>
+                                                <li>• Item Basic Price</li>
+                                                <li>• PO Date</li>
+                                                <li>• Project Name</li>
+                                            </ul>
+                                        </div>
+                                        <p className="text-[10px] text-brand-muted italic mt-1">* Column names must match or clearly represent the above fields.</p>
+                                    </div>
+
+                                    <div className="flex items-center justify-between bg-slate-50 p-3 rounded-lg border border-brand-border shrink-0">
+                                        <div>
+                                            <h4 className="text-sm font-bold text-brand-text">Need a template?</h4>
+                                            <p className="text-xs text-brand-secondary">Use this template to prepare your file.</p>
+                                        </div>
+                                        <button onClick={downloadSample} className="text-xs text-brand-blue hover:text-brand-accent flex items-center gap-1 transition-colors font-medium border border-brand-blue/30 bg-brand-blue/5 px-3 py-1.5 rounded hover:bg-brand-blue/10">
+                                            <Icons.Download size={14} /> <span>Download Excel Template</span>
+                                        </button>
+                                    </div>
+
+                                    <div className="flex-1 min-h-[120px]">
+                                        <div
+                                            className={`h-full border-2 border-dashed rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer relative p-4 ${dragActive ? 'border-brand-blue bg-brand-soft' : 'border-brand-border hover:border-brand-muted bg-slate-50'}`}
+                                            onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
+                                            onDragLeave={() => setDragActive(false)}
+                                            onDrop={handleDrop}
+                                        >
+                                            <Icons.Upload className={`mb-3 ${dragActive ? 'text-brand-blue' : 'text-brand-muted'}`} size={32} />
+                                            {selectedFile ? (
+                                                <div className="text-center">
+                                                    <p className="text-sm font-medium text-brand-blue bg-brand-soft px-3 py-1 rounded-full border border-brand-blue/20 inline-block mb-1">
+                                                        {selectedFile.name}
+                                                    </p>
+                                                    <p className="text-xs text-brand-muted mt-1">Ready to import</p>
+                                                </div>
+                                            ) : (
+                                                <div className="text-center">
+                                                    <p className="text-sm font-medium text-brand-text">
+                                                        Drag & drop Excel file here
+                                                    </p>
+                                                    <p className="text-xs text-brand-muted mt-1">or click to browse</p>
+                                                </div>
+                                            )}
+                                            <input
+                                                type="file"
+                                                className="absolute inset-0 opacity-0 cursor-pointer"
+                                                accept=".xlsx, .xls"
+                                                onChange={(e) => {
+                                                    if (e.target.files && e.target.files[0]) {
+                                                        setSelectedFile(e.target.files[0]);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="px-5 py-4 bg-slate-50 border-t border-brand-border flex justify-end gap-3 shrink-0">
+                                    <button
+                                        onClick={() => setShowImportModal(false)}
+                                        className="px-4 py-2 rounded-lg text-xs font-bold text-brand-secondary hover:text-brand-text hover:bg-slate-200 transition-colors"
+                                    >
+                                        CANCEL
+                                    </button>
+                                    <button
+                                        onClick={handleModalImport}
+                                        disabled={!selectedFile}
+                                        className={`px-4 py-2 rounded-lg text-xs font-bold text-white shadow-lg transition-all flex items-center gap-2
+                                            ${selectedFile ? 'btn-primary' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}
+                                        `}
+                                    >
+                                        <span>IMPORT FILE</span>
+                                        <Icons.ChevronRight size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
+{% endraw %}
